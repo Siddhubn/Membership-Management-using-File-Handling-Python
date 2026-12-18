@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Membership Management — Split active and inactive members in text files</title>
+  <meta name="description" content="A Python script writes membership rows to text files, moves inactive members aside, prints both lists, and runs a small self-check. Standard library only.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Membership-Management-using-File-Handling-Python/">
+  <meta property="og:title" content="Membership Management">
+  <meta property="og:description" content="A Python script writes membership rows to text files, moves inactive members aside, prints both lists, and runs a small self-check. Standard library only.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Membership-Management-using-File-Handling-Python/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Membership Management</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · file handling</p>
+          <h1 id="content" tabindex="-1">Membership Management</h1>
+          <p class="tagline">Generate membership text files, move inactive rows aside, and check the result.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>file I/O</li>
+            <li>list comprehensions</li>
+            <li>stdlib only</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Membership-Management-using-File-Handling-Python">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="22" y="28" width="72" height="96" stroke="#ffffff" stroke-width="3"/>
+            <path d="M36 48h44M36 64h44M36 80h28" stroke="#ffffff" stroke-width="2"/>
+            <rect x="66" y="52" width="72" height="96" stroke="#e10600" stroke-width="3"/>
+            <path d="M80 72h44M80 88h44M80 104h28" stroke="#e10600" stroke-width="2"/>
+            <circle cx="118" cy="124" r="6" fill="#e10600"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Current file</dt>
+              <dd>20 generated rows</dd>
+            </div>
+            <div>
+              <dt>Seed inactive</dt>
+              <dd>3 rows in inactive.txt</dd>
+            </div>
+            <div>
+              <dt>Active flag</dt>
+              <dd>yes or no</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p><code>membership_management.py</code> is a single Python script. On import it builds sample membership files, moves inactive members out of the current file, prints both files, then runs a built-in check on a second pair of files.</p>
+          <p><code>genFiles(current, old)</code> overwrites <code>current</code> with a header and 20 random rows, and overwrites <code>old</code> with a header and 3 inactive rows. Each row has a five-digit membership number, a date between 2015 and 2020, and an Active value of <code>yes</code> or <code>no</code>. Dates are built with <code>randint</code> and are not zero-padded, so a month can look like <code>5</code> instead of <code>05</code>.</p>
+          <p><code>cleanFiles(currentMem, exMem)</code> reads the current file, keeps the header, appends every row that contains <code>no</code> to the inactive file, and rewrites the current file with only the active rows. A list comprehension collects the inactive lines first. The script then prints <code>./members.txt</code> and <code>./inactive.txt</code>.</p>
+          <p>After that, the same helpers run on <code>./testWrite.txt</code> and <code>./testAppend.txt</code>. The check compares row counts, rejects any <code>no</code> left in the cleaned current file, and prints <code>Test Passed</code> or <code>Test Failed</code> through <code>testMsg</code>.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Generate sample files</h3>
+            <p><code>genFiles</code> writes the header <code>Membership No  Date Joined  Active</code>, then fills <code>members.txt</code> with 20 mixed rows and <code>inactive.txt</code> with 3 inactive rows. Paths are fixed as <code>./members.txt</code> and <code>./inactive.txt</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Clean inactive rows</h3>
+            <p><code>cleanFiles</code> opens the current file with <code>r+</code> and the inactive file with <code>a+</code>. Inactive lines are appended; active lines stay. <code>truncate</code> cuts any leftover content after the rewrite.</p>
+          </article>
+          <article class="card">
+            <h3>Print both lists</h3>
+            <p>The script reads <code>members.txt</code> and <code>inactive.txt</code> and prints them under <code>Active Members:</code> and <code>Inactive Members:</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Self-check</h3>
+            <p>A second <code>genFiles</code> call builds <code>testWrite.txt</code> and <code>testAppend.txt</code>. After <code>cleanFiles</code>, the script checks that total row counts still match and that no inactive row remains in the cleaned current file.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run this on your own machine. It is a file-handling exercise, not a web service or a database app. It fits when you want to practice reading and rewriting plain text membership lists.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Practice file I/O</h3>
+            <p>Open, seek, rewrite, append, and truncate text files in one short script.</p>
+          </article>
+          <article class="card">
+            <h3>Separate active from inactive</h3>
+            <p>Keep current members in one file and move inactive rows into another.</p>
+          </article>
+          <article class="card">
+            <h3>Check a cleaning pass</h3>
+            <p>Use the built-in test files to see whether inactive rows left the current file.</p>
+          </article>
+          <article class="card">
+            <h3>Inspect plain text output</h3>
+            <p>Open <code>members.txt</code>, <code>inactive.txt</code>, <code>testWrite.txt</code>, and <code>testAppend.txt</code> after a run.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python 3.x, as stated in the README. The script imports only <code>random.randint</code> from the standard library.</li>
+            <li>No <code>requirements.txt</code> and no third-party packages. There are no environment variables.</li>
+            <li>Note: <code>membership_management.py</code> currently contains unresolved merge conflict markers (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>), so Python raises a syntax error until those markers are removed.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-clone" aria-label="Copy clone commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-clone">git clone https://github.com/Siddhubn/Membership-Management-using-File-Handling-Python.git
+cd Membership-Management-using-File-Handling-Python</code></pre>
+        </div>
+        <p>The README says to clone the repository but does not spell out the URL. Use the commands above.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python membership_management.py</code></pre>
+        </div>
+        <p>That is the run command in the README. Run it from the repo root so <code>./members.txt</code>, <code>./inactive.txt</code>, <code>./testWrite.txt</code>, and <code>./testAppend.txt</code> resolve. The script regenerates those files on each successful run.</p>
+        <p>When the conflict markers are gone and the script finishes, check:</p>
+        <ul class="plain-list">
+          <li><code>members.txt</code> for active members</li>
+          <li><code>inactive.txt</code> for inactive members</li>
+          <li>console output for the printed lists and the test message</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python 3.x</strong>
+            <p>One script, <code>membership_management.py</code>. The README names Python 3.x and no other runtime.</p>
+          </li>
+          <li>
+            <strong>random.randint</strong>
+            <p>Imported as <code>rnd</code>. Used for membership numbers, dates, and the yes/no flag.</p>
+          </li>
+          <li>
+            <strong>Built-in file I/O</strong>
+            <p><code>open</code> with <code>w+</code>, <code>r+</code>, <code>a+</code>, and <code>r</code>. <code>seek</code>, <code>readlines</code>, <code>write</code>, and <code>truncate</code> handle the clean step.</p>
+          </li>
+          <li>
+            <strong>List comprehensions</strong>
+            <p><code>inactive = [member for member in members if ('no' in member)]</code> selects rows to move.</p>
+          </li>
+          <li>
+            <strong>Plain text files</strong>
+            <p><code>members.txt</code>, <code>inactive.txt</code>, <code>testWrite.txt</code>, and <code>testAppend.txt</code> hold the data. There is no database and no web framework.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the script and the README, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Remove the merge conflict markers from <code>membership_management.py</code>. The file starts with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code>, repeats the whole script after <code>=======</code>, and ends with <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; 0c448f47e6bf1d2a1cf907946d59c34aab607b75</code>. Python reports a syntax error today.</li>
+          <li>Delete the unused <code>headers</code> string, or use it. It is assigned after <code>cleanFiles(memReg, exReg)</code> and never read.</li>
+          <li>Zero-pad month and day in <code>genFiles</code>, or document the unpadded form. The formatter writes values like <code>2016-5-20</code>, which matches the checked-in sample files but is not ISO-style.</li>
+          <li>Extend the self-check so every inactive row from the original current file appears in the append file. Today the test only checks row totals and that no <code>no</code> remains in the cleaned current file.</li>
+          <li>Put the full clone URL in the README How to Run section. Step 1 only says to clone the repository.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
